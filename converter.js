@@ -426,6 +426,9 @@ const audioCodecMap = {
       'alac': 'alac',
     };
 
+    // FFmpeg 9+ marks vorbis as experimental, requires -strict -2
+    const isOggTarget = targetFormat === 'ogg';
+
     // Formats that can hold embedded cover art. wav/aiff/ac3/mp2 cannot (raw streams), and
     // aac/ogg/opus muxers (adts/ogg) reject an attached picture stream - skip cover there too.
     const coverCapable = ['mp3', 'flac', 'm4a', 'alac'];
@@ -492,6 +495,11 @@ const audioCodecMap = {
       if (!videoCodecMap[targetFormat]) command.videoCodec('libwebp');
     } else if (targetFormat === 'apng') {
       command.outputOptions(['-plays', '0']);
+    }
+
+    // FFmpeg 9+ requires -strict -2 for vorbis encoder (OGG format)
+    if (isOggTarget) {
+      command.outputOptions(['-strict', '-2']);
     }
 
     const audioCodec = audioCodecMap[targetFormat];
